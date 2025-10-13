@@ -1,0 +1,6 @@
+@ChamaBoy_HostAddress = http://192.168.15.2:5071
+
+GET {{ChamaBoy_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
