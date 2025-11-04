@@ -5,6 +5,7 @@ namespace ChamaBoy.Models;
 public class Usuario : IdentityUser
 {
     public string NivelAcesso { get; set; }
+    public string FcmToken { get; set; }
     public List<Trampo> Trampos { get; set; }
     public ICollection<UsuarioTrampo> UsuarioTrampos { get; set; } = new List<UsuarioTrampo>();
     public Usuario() : base() { }

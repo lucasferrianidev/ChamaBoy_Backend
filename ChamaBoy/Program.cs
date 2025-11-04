@@ -12,10 +12,11 @@ using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
-
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 builder.Logging.SetMinimumLevel(LogLevel.Debug);
+
+builder.Services.AddHttpClient();
 
 // Add services to the container.
 builder.Services.AddCors(options =>
@@ -47,6 +48,8 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<UsuarioService>();
 builder.Services.AddScoped<TokenService>();
 builder.Services.AddScoped<TrampoService>();
+builder.Services.AddScoped<FirebaseService>();
+builder.Services.AddScoped<NotificationService>();
 builder.Services.AddSignalR()
     .AddJsonProtocol(options =>
     {
@@ -81,7 +84,7 @@ builder.Services.AddDbContext<ChamaBoyDbContext>(options =>
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 builder.Services.AddHostedService<AtualizaStatusEmAndamentoBGService>();
 builder.Services.AddHostedService<AtualizaStatusTerminadoBGService>();
-
+builder.Configuration.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

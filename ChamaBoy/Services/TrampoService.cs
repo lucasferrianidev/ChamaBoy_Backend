@@ -53,8 +53,21 @@ namespace ChamaBoy.Services
                 {
                     throw new ApplicationException("Erro inesperado");
                 }
+
                 trampo.UserId = user.Id;
+                trampo.StatusTrampo = Enums.StatusTrampoEnum.Pendente;
+
                 _context.Trampos.Add(trampo);
+                _context.SaveChanges();
+
+                var usuarioTrampo = new UsuarioTrampo()
+                {
+                    TrampoId = trampo.Id,
+                    UserId = user.Id,
+                    StatusTrampo = Enums.StatusTrampoEnum.Pendente
+                };
+
+                trampo.UsuarioTrampo.Add(usuarioTrampo);
                 _context.SaveChanges();
 
                 var trampoDto = _mapper.Map<ReadTrampoDto>(trampo);
@@ -69,7 +82,7 @@ namespace ChamaBoy.Services
             }
         }
 
-        public async Task<Trampo> AceitouTrampo(int id, CreateTrampoDto dto)
+        public async Task<Trampo> AceitouTrampo(int id, UpdateStatusTrampoDto dto)
         {
             try
             {
@@ -91,10 +104,12 @@ namespace ChamaBoy.Services
 
                 usuarioTrampo.TrampoId = id;
                 usuarioTrampo.UserId = user.Id;
-                usuarioTrampo.StatusTrampo = Enums.StatusTrampoEnum.Aceito;
-                
+                //usuarioTrampo.StatusTrampo = Enums.StatusTrampoEnum.Aceito;
+                usuarioTrampo.StatusTrampo = dto.StatusTrampo;
+
                 trampo.UsuarioTrampo.Add(usuarioTrampo);
-                trampo.StatusTrampo = Enums.StatusTrampoEnum.Aceito;
+                //trampo.StatusTrampo = Enums.StatusTrampoEnum.Aceito;
+                trampo.StatusTrampo = dto.StatusTrampo;
 
                 _context.SaveChanges();
 
@@ -115,7 +130,7 @@ namespace ChamaBoy.Services
             }
         }
 
-        public async Task<Trampo> BoyConfirmado(int id, CreateTrampoDto dto)
+        public async Task<Trampo> BoyConfirmado(int id, UpdateStatusTrampoDto dto)
         {
             try
             {
@@ -136,7 +151,7 @@ namespace ChamaBoy.Services
                 var usuarioTrampo = new UsuarioTrampo();
 
                 usuarioTrampo.TrampoId = id;
-                usuarioTrampo.UserId = _context.UsuarioTrampo.Where(u => u.TrampoId == id && u.StatusTrampo == Enums.StatusTrampoEnum.Aceito).OrderByDescending(u => u.Data).FirstOrDefault().UserId;
+                usuarioTrampo.UserId = user.Id;
                 usuarioTrampo.StatusTrampo = Enums.StatusTrampoEnum.AceiteConfirmado;
 
                 trampo.UsuarioTrampo.Add(usuarioTrampo);
@@ -151,6 +166,98 @@ namespace ChamaBoy.Services
                     .FirstOrDefault();
 
                 await _hubContext.Clients.All.SendAsync("StatusTrampoConfirmado", trampoDto);
+
+                return trampo;
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e.Message);
+                throw new ApplicationException("Erro inesperado");
+            }
+        }
+
+        public async Task<Trampo> CancelTrampo(int id, UpdateStatusTrampoDto dto)
+        {
+            try
+            {
+                var trampo = _context.Trampos.FirstOrDefault(t => t.Id == id);
+                if (trampo == null)
+                {
+                    throw new ApplicationException("Erro inesperado");
+                }
+
+                var claimsPrincipal = _httpContextAccessor.HttpContext?.User;
+                var user = await _userManager.GetUserAsync(claimsPrincipal);
+
+                if (user == null)
+                {
+                    throw new ApplicationException("Usuário não está logado!");
+                }
+
+                var usuarioTrampo = new UsuarioTrampo()
+                {
+                    TrampoId = id,
+                    UserId = user.Id,
+                    StatusTrampo = Enums.StatusTrampoEnum.Cancelado
+                };
+
+                trampo.UsuarioTrampo.Add(usuarioTrampo);
+                trampo.StatusTrampo = Enums.StatusTrampoEnum.Cancelado;
+
+                _context.SaveChanges();
+
+                var trampoDto = _context.Trampos
+                    .Where(x => x.Id == trampo.Id)
+                    .ProjectTo<ReadTrampoDto>(_mapper.ConfigurationProvider)
+                    .FirstOrDefault();
+
+                await _hubContext.Clients.All.SendAsync("StatusTrampoCancelado", trampoDto);
+
+                return trampo;
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine(e.Message);
+                throw new ApplicationException("Erro inesperado");
+            }
+        }
+
+        public async Task<Trampo> RejectAccept(int id, UpdateStatusTrampoDto dto)
+        {
+            try
+            {
+                var trampo = _context.Trampos.FirstOrDefault(t => t.Id == id);
+                if (trampo == null)
+                {
+                    throw new ApplicationException("Erro inesperado");
+                }
+
+                var claimsPrincipal = _httpContextAccessor.HttpContext?.User;
+                var user = await _userManager.GetUserAsync(claimsPrincipal);
+
+                if (user == null)
+                {
+                    throw new ApplicationException("Usuário não está logado!");
+                }
+
+                var usuarioTrampo = new UsuarioTrampo()
+                {
+                    TrampoId = id,
+                    UserId = user.Id,
+                    StatusTrampo = Enums.StatusTrampoEnum.AceiteRejeitado
+                };
+
+                trampo.UsuarioTrampo.Add(usuarioTrampo);
+                trampo.StatusTrampo = Enums.StatusTrampoEnum.AceiteRejeitado;
+
+                _context.SaveChanges();
+
+                var trampoDto = _context.Trampos
+                    .Where(x => x.Id == trampo.Id)
+                    .ProjectTo<ReadTrampoDto>(_mapper.ConfigurationProvider)
+                    .FirstOrDefault();
+
+                await _hubContext.Clients.All.SendAsync("StatusTrampoRejeitado", trampoDto);
 
                 return trampo;
             }
@@ -210,7 +317,13 @@ namespace ChamaBoy.Services
             // pega os trampos que não são do usuário logado e ainda estão pendentes
             return _context.Trampos
                 .Include(t => t.UsuarioTrampo)
-                .Where(x => x.UsuarioTrampo.FirstOrDefault().UserId == user.Id && x.StatusTrampo != Enums.StatusTrampoEnum.Pendente)
+                .Where(x => x.UsuarioTrampo.OrderByDescending(x => x.Data).FirstOrDefault(x => x.StatusTrampo == Enums.StatusTrampoEnum.Aceito).UserId == user.Id && x.StatusTrampo != Enums.StatusTrampoEnum.Pendente)
+                .GroupBy(x => x.StatusTrampo)
+                .Select(g => new
+                {
+                    Status = g.Key,
+                    Itens = g.OrderByDescending(x => x.Data).ToList(),
+                })
                 .ProjectTo<ReadTrampoDto>(_mapper.ConfigurationProvider)
                 .ToList();
         }

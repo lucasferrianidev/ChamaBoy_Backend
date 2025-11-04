@@ -6,6 +6,9 @@ using ChamaBoy.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using System.Net.Http;
+using System.Text;
+using System.Text.Json;
 
 namespace ChamaBoy.Controllers;
 
@@ -19,14 +22,16 @@ public class TrampoController : ControllerBase
     private IMapper _mapper;
     private TrampoService _trampoService;
     private IHttpContextAccessor _httpContextAccessor;
+    private readonly HttpClient _httpClient;
 
-    public TrampoController(ChamaBoyDbContext context, IMapper mapper, ChamaBoyDbContext userContext, TrampoService trampoService, IHttpContextAccessor httpContextAccessor)
+    public TrampoController(ChamaBoyDbContext context, IMapper mapper, ChamaBoyDbContext userContext, TrampoService trampoService, IHttpContextAccessor httpContextAccessor, HttpClient httpClient)
     {
         _context = context;
         _mapper = mapper;
         _userContext = userContext;
         _trampoService = trampoService;
         _httpContextAccessor = httpContextAccessor;
+        _httpClient = httpClient;
     }
 
     [HttpGet("meusTrampos")]
@@ -66,9 +71,9 @@ public class TrampoController : ControllerBase
     }
     
     [HttpPut("aceitouTrampo/{id}")]
-    public async Task<IActionResult> AcceptedTrampo(int id, [FromBody] CreateTrampoDto trampoDto)
+    public async Task<IActionResult> AcceptedTrampo(int id, [FromBody] UpdateStatusTrampoDto dto)
     {
-        var trampo = await _trampoService.AceitouTrampo(id, trampoDto);
+        var trampo = await _trampoService.AceitouTrampo(id, dto);
         return Ok( new
         {
             trampoId = trampo.Id,
@@ -78,7 +83,7 @@ public class TrampoController : ControllerBase
     }
 
     [HttpPut("boyConfirmed/{id}")]
-    public async Task<IActionResult> BoyConfirmed(int id, [FromBody] CreateTrampoDto trampoDto)
+    public async Task<IActionResult> BoyConfirmed(int id, [FromBody] UpdateStatusTrampoDto trampoDto)
     {
         var trampo = await _trampoService.BoyConfirmado(id, trampoDto);
         return Ok(new
@@ -89,4 +94,51 @@ public class TrampoController : ControllerBase
         });
     }
 
+    [HttpPut("cancelTrampo/{id}")]
+    public async Task<IActionResult> CancelTrampo(int id, [FromBody] UpdateStatusTrampoDto trampoDto)
+    {
+        var trampo = await _trampoService.CancelTrampo(id, trampoDto);
+        return Ok(new
+        {
+            trampoId = trampo.Id,
+            userIdAceitou = trampo.UsuarioTrampo.FirstOrDefault().UserId,
+            novoStatus = trampo.StatusTrampo
+        });
+    }
+
+    [HttpPut("rejectAccept/{id}")]
+    public async Task<IActionResult> RejectAccept(int id, [FromBody] UpdateStatusTrampoDto trampoDto)
+    {
+        var trampo = await _trampoService.RejectAccept(id, trampoDto);
+        return Ok(new
+        {
+            trampoId = trampo.Id,
+            userIdAceitou = trampo.UsuarioTrampo.FirstOrDefault().UserId,
+            novoStatus = trampo.StatusTrampo
+        });
+    }
+
+    [HttpPost("sendNotification")]
+    public async Task<IActionResult> SendNotification([FromBody] PushRequestDto request)
+    {
+        var message = new[]
+        {
+            new
+            {
+                to = request.ExpoPushToken,
+                sound = "default",
+                title = request.Title,
+                body = request.Body,
+                data = new { trampoId = request.TrampoId } // dados extras
+            }
+        };
+
+        var json = JsonSerializer.Serialize(message);
+        var content = new StringContent(json, Encoding.UTF8, "application/json");
+
+        var response = await _httpClient.PostAsync("https://exp.host/--/api/v2/push/send", content);
+        var responseBody = await response.Content.ReadAsStringAsync();
+
+        return Ok(responseBody);
+    }
 }
