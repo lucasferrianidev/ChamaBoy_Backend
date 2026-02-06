@@ -85,6 +85,14 @@ builder.Services.AddDbContext<ChamaBoyDbContext>(options =>
 builder.Services.AddHostedService<AtualizaStatusEmAndamentoBGService>();
 builder.Services.AddHostedService<AtualizaStatusTerminadoBGService>();
 builder.Configuration.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
+builder.Services.Configure<IdentityOptions>(options =>
+{
+    options.Password.RequiredLength = 8;
+    options.Password.RequireDigit = true;
+    options.Password.RequireLowercase = false;
+    options.Password.RequireUppercase = false;
+    options.Password.RequireNonAlphanumeric = true; // ! @ # etc.
+});
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

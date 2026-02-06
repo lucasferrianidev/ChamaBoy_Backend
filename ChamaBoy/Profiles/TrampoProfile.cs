@@ -7,13 +7,6 @@ namespace ChamaBoy.Profiles;
 
 public class TrampoProfile : Profile
 {
-    private ChamaBoyDbContext _context;
-
-    public TrampoProfile(ChamaBoyDbContext context)
-    {
-        _context = context;
-    }
-
     public TrampoProfile()
     {
         CreateMap<CreateTrampoDto, Trampo>()

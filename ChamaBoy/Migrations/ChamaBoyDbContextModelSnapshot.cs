@@ -22,6 +22,62 @@ namespace ChamaBoy.Migrations
 
             MySqlModelBuilderExtensions.AutoIncrementColumns(modelBuilder);
 
+            modelBuilder.Entity("ChamaBoy.Models.Cidade", b =>
+                {
+                    b.Property<int>("CodIbge")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Municipio")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Uf")
+                        .HasColumnType("longtext");
+
+                    b.HasKey("CodIbge");
+
+                    b.ToTable("Cidades");
+                });
+
+            modelBuilder.Entity("ChamaBoy.Models.PhoneVerification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CodeHash")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime(6)")
+                        .HasDefaultValueSql("(UTC_TIMESTAMP())");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<bool>("IsVerified")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Salt")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PhoneVerifications");
+                });
+
             modelBuilder.Entity("ChamaBoy.Models.Trampo", b =>
                 {
                     b.Property<int>("Id")
@@ -33,6 +89,14 @@ namespace ChamaBoy.Migrations
                     b.Property<string>("Cidade")
                         .IsRequired()
                         .HasColumnType("longtext");
+
+                    b.Property<int>("CodIbge")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime(6)")
+                        .HasDefaultValueSql("(UTC_TIMESTAMP())");
 
                     b.Property<DateOnly>("Data")
                         .HasColumnType("date");
@@ -47,12 +111,20 @@ namespace ChamaBoy.Migrations
                         .HasColumnType("time(0)");
 
                     b.Property<string>("Janta")
-                        .IsRequired()
                         .HasColumnType("longtext");
+
+                    b.Property<bool>("JantaInclusa")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<string>("Local")
                         .IsRequired()
                         .HasColumnType("longtext");
+
+                    b.Property<bool>("PrecisaBag")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<bool>("PrecisaInternet")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<int>("StatusTrampo")
                         .ValueGeneratedOnAdd()
@@ -96,7 +168,6 @@ namespace ChamaBoy.Migrations
                         .HasColumnType("tinyint(1)");
 
                     b.Property<string>("FcmToken")
-                        .IsRequired()
                         .HasColumnType("longtext");
 
                     b.Property<bool>("LockoutEnabled")
@@ -104,6 +175,10 @@ namespace ChamaBoy.Migrations
 
                     b.Property<DateTimeOffset?>("LockoutEnd")
                         .HasColumnType("datetime(6)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("longtext");
 
                     b.Property<string>("NivelAcesso")
                         .IsRequired()

@@ -14,7 +14,8 @@ namespace ChamaBoy.Context
 
         public DbSet<Trampo> Trampos { get; set; }
         public DbSet<UsuarioTrampo> UsuarioTrampo { get; set; }
-
+        public DbSet<PhoneVerification> PhoneVerifications { get; set; }
+        public DbSet<Cidade> Cidades { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -49,6 +50,14 @@ namespace ChamaBoy.Context
                 .Property(p => p.HorarioFim)
                 .HasColumnType("time(0)");
 
+            modelBuilder.Entity<Trampo>()
+                .Property(p => p.CriadoEm)
+                .HasDefaultValueSql("(UTC_TIMESTAMP())");
+
+            modelBuilder.Entity<PhoneVerification>()
+                .Property(p => p.CreatedAt)
+                .HasDefaultValueSql("(UTC_TIMESTAMP())");
+
             modelBuilder.Entity<UsuarioTrampo>()
                 .HasKey(ut => new { ut.UserId, ut.TrampoId, ut.StatusTrampo });
 
@@ -62,6 +71,14 @@ namespace ChamaBoy.Context
                 .HasOne(ut => ut.Trampo)
                 .WithMany(t => t.UsuarioTrampo)
                 .HasForeignKey(ut => ut.TrampoId);
+
+            modelBuilder.Entity<Cidade>(entity =>
+            {
+                entity.HasKey(e => e.CodIbge);
+
+                entity.Property(e => e.CodIbge)
+                      .ValueGeneratedNever();
+            });
         }
     }
 }

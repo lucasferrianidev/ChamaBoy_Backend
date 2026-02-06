@@ -52,11 +52,23 @@ public class TrampoController : ControllerBase
         return await _trampoService.GetTramposAceitos();
     }
 
+    [HttpGet("cidades/{ufDispositivo}")]
+    public async Task<IEnumerable<ReadCidadeDto>> GetCities(string ufDispositivo)
+    {
+        return await _trampoService.GetCities(ufDispositivo);
+    }
+
+    [HttpGet("citiesDownload")]
+    public async Task<IEnumerable<Cidade>> CitiesDownload()
+    {
+        return await _trampoService.CitiesDownload();
+    }
+
     [HttpGet("{id}")]
     public IActionResult GetTrampoById(int id)
     {
         var trampo = _context.Trampos.FirstOrDefault(x => x.Id == id);
-        if (trampo == null) 
+        if (trampo == null)
         {
             return NotFound();
         }
@@ -69,12 +81,20 @@ public class TrampoController : ControllerBase
         var trampo = await _trampoService.CreateTrampo(trampoDto);
         return CreatedAtAction(nameof(GetTrampoById), new { id = trampo.Id }, trampo);
     }
-    
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdateTrampo(int id, [FromBody] CreateTrampoDto trampoDto)
+    {
+        var trampo = await _trampoService.UpdateTrampo(trampoDto);
+        return CreatedAtAction(nameof(GetTrampoById), new { id = id }, trampo);
+    }
+
     [HttpPut("aceitouTrampo/{id}")]
     public async Task<IActionResult> AcceptedTrampo(int id, [FromBody] UpdateStatusTrampoDto dto)
     {
+
         var trampo = await _trampoService.AceitouTrampo(id, dto);
-        return Ok( new
+        return Ok(new
         {
             trampoId = trampo.Id,
             userIdAceitou = trampo.UsuarioTrampo.FirstOrDefault().UserId,
