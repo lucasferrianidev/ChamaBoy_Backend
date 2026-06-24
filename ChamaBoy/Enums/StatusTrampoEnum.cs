@@ -10,6 +10,7 @@
         EmAndamento = 6,
         Terminado = 7,
         FinalizadoComProblema = 8,
-        Finalizado = 9
+        Finalizado = 9,
+        Editando = 10
     }
 }
