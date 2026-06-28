@@ -9,9 +9,9 @@ using Microsoft.EntityFrameworkCore;
 public class AtualizaStatusTerminadoBGService : BackgroundService
 {
     private readonly IServiceScopeFactory _scopeFactory;
-    private readonly ILogger<AtualizaStatusEmAndamentoBGService> _logger;
+    private readonly ILogger<AtualizaStatusTerminadoBGService> _logger;
 
-    public AtualizaStatusTerminadoBGService(IServiceScopeFactory scopeFactory, ILogger<AtualizaStatusEmAndamentoBGService> logger)
+    public AtualizaStatusTerminadoBGService(IServiceScopeFactory scopeFactory, ILogger<AtualizaStatusTerminadoBGService> logger)
     {
         _scopeFactory = scopeFactory;
         _logger = logger;
@@ -38,10 +38,11 @@ public class AtualizaStatusTerminadoBGService : BackgroundService
                     .Include(t => t.UsuarioTrampo)
                     .Where(t =>
                         t.StatusTrampo == ChamaBoy.Enums.StatusTrampoEnum.EmAndamento
-                        && 
+                        &&
                             (
-                                (t.HorarioFim < t.HorarioInicio && t.Data.AddDays(1) == hoje && t.HorarioFim <= agora)
-                             || (t.HorarioFim > t.HorarioInicio && t.Data == hoje && t.HorarioFim <= agora)
+                               (/*t.HorarioFim < t.HorarioInicio && t.*/
+                               t.Data.AddDays(1) == hoje && t.HorarioFim <= agora)
+                              || (t.HorarioFim > t.HorarioInicio && t.Data == hoje && t.HorarioFim <= agora)
                             )
                           )
                     .ToListAsync(stoppingToken);

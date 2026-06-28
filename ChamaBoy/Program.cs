@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using System;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,6 +18,7 @@ builder.Logging.AddConsole();
 builder.Logging.SetMinimumLevel(LogLevel.Debug);
 
 builder.Services.AddHttpClient();
+builder.Services.AddHealthChecks();
 
 // Add services to the container.
 builder.Services.AddCors(options =>
@@ -96,11 +98,21 @@ builder.Services.Configure<IdentityOptions>(options =>
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+//if (app.Environment.IsDevelopment())
+//{
+//    app.UseSwagger();
+//    app.UseSwaggerUI();
+//}
+app.UseSwagger();
+app.UseSwaggerUI();
+
+using (var scope = app.Services.CreateScope())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    var db = scope.ServiceProvider.GetRequiredService<ChamaBoyDbContext>();
+
+    db.Database.Migrate();
 }
+
 app.UseCors("AllowAll");
 
 app.UseHttpsRedirection();
@@ -110,4 +122,5 @@ app.UseAuthorization();
 
 app.MapControllers();
 app.MapHub<TrampoHub>("/trampohub").RequireCors("AllowAll");
+app.MapHealthChecks("/health");
 app.Run();

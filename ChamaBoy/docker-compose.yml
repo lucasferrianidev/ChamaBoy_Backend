@@ -1,0 +1,36 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: chamaboy-mysql
+
+    environment:
+      MYSQL_ROOT_PASSWORD: NovaSenha12#
+      MYSQL_DATABASE: chamaboydb
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "mysql", "-pNovaSenha12#"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+
+    container_name: chamaboy-api
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+    ports:
+      - "5071:8080"
+
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+
+volumes:
+  mysql_data:
