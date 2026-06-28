@@ -82,8 +82,14 @@ builder.Services.AddAuthentication(options =>
 //});
 builder.Services.AddSingleton<IAuthorizationHandler, NivelAcessoAuthorization>();
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
 builder.Services.AddDbContext<ChamaBoyDbContext>(options =>
-    options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
+    options.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 0, 36))));
+
+Console.WriteLine("==================================");
+Console.WriteLine(connectionString);
+Console.WriteLine("=================================="); 
+
 builder.Services.AddHostedService<AtualizaStatusEmAndamentoBGService>();
 builder.Services.AddHostedService<AtualizaStatusTerminadoBGService>();
 builder.Configuration.AddJsonFile("appsettings.json", optional: false, reloadOnChange: true);
@@ -112,14 +118,13 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
-
-app.MapControllers();
-app.MapHub<TrampoHub>("/trampohub").RequireCors("AllowAll");
-app.MapHealthChecks("/health");
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<ChamaBoyDbContext>();
 
     db.Database.Migrate();
 }
+app.MapHealthChecks("/health");
+app.MapControllers();
+app.MapHub<TrampoHub>("/trampohub").RequireCors("AllowAll");
 app.Run();

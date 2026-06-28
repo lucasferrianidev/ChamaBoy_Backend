@@ -25,10 +25,10 @@ namespace ChamaBoy.Context
                 .WithMany(u => u.Trampos)
                 .HasForeignKey(t => t.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
-            
+
             modelBuilder.Entity<Trampo>()
-                .Property(t => t.StatusTrampo)
-                .HasDefaultValue(StatusTrampoEnum.Pendente);
+                .Property(t => t.StatusTrampo);
+                //.HasDefaultValue(StatusTrampoEnum.Pendente);
 
             modelBuilder.Entity<Trampo>()
                 .Property(p => p.Diaria)

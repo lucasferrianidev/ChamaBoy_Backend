@@ -127,9 +127,7 @@ namespace ChamaBoy.Migrations
                         .HasColumnType("tinyint(1)");
 
                     b.Property<int>("StatusTrampo")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasDefaultValue(1);
+                        .HasColumnType("int");
 
                     b.Property<decimal>("TaxaMaxima")
                         .HasColumnType("decimal(18,2)");

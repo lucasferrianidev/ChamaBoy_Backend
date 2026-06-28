@@ -3,24 +3,35 @@ services:
     image: mysql:8.0
     container_name: chamaboy-mysql
 
+    restart: unless-stopped
+
     environment:
-      MYSQL_ROOT_PASSWORD: NovaSenha12#
-      MYSQL_DATABASE: chamaboydb
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+
+    ports:
+      - "3307:3306"
 
     volumes:
       - mysql_data:/var/lib/mysql
 
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "mysql", "-pNovaSenha12#"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pNovaSenha12#"]
       interval: 10s
       timeout: 5s
       retries: 10
 
+    networks:
+      - chamaboy-network
+
   api:
     build:
       context: .
+      dockerfile: Dockerfile
 
     container_name: chamaboy-api
+
+    restart: unless-stopped
 
     depends_on:
       mysql:
@@ -30,7 +41,13 @@ services:
       - "5071:8080"
 
     environment:
-      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT}
+      ConnectionStrings__DefaultConnection: ${ConnectionStrings__DefaultConnection}
 
+    networks:
+      - chamaboy-network
 volumes:
   mysql_data:
+
+networks:
+  chamaboy-network:
