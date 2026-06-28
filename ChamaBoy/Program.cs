@@ -106,13 +106,6 @@ var app = builder.Build();
 app.UseSwagger();
 app.UseSwaggerUI();
 
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<ChamaBoyDbContext>();
-
-    db.Database.Migrate();
-}
-
 app.UseCors("AllowAll");
 
 app.UseHttpsRedirection();
@@ -123,4 +116,10 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapHub<TrampoHub>("/trampohub").RequireCors("AllowAll");
 app.MapHealthChecks("/health");
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ChamaBoyDbContext>();
+
+    db.Database.Migrate();
+}
 app.Run();
