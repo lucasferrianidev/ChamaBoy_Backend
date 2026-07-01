@@ -124,7 +124,6 @@ using (var scope = app.Services.CreateScope())
 
     db.Database.Migrate();
 }
-app.MapHealthChecks("/health");
 app.MapControllers();
 app.MapHub<TrampoHub>("/trampohub").RequireCors("AllowAll");
 app.Run();
