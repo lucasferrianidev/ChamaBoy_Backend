@@ -24,6 +24,3 @@ EXPOSE 8080
 ENV ASPNETCORE_URLS=http://+:8080
 
 ENTRYPOINT ["dotnet", "ChamaBoy.dll"]
-
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://o13imou1qarerug0yfdswo91.187.127.42.66.sslip.io:3000/health || exit 1
