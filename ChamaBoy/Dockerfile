@@ -25,7 +25,9 @@ ENV ASPNETCORE_URLS=http://+:8080
 
 ENTRYPOINT ["dotnet", "ChamaBoy.dll"]
 
-RUN apk add --no-cache wget
+RUN apt-get update \
+    && apt-get install -y wget \
+    && rm -rf /var/lib/apt/lists/*
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
   CMD wget --no-verbose --tries=1 --spider http://localhost:3000/health || exit 1
