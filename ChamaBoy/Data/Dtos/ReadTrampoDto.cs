@@ -18,4 +18,5 @@ public class ReadTrampoDto
     public int StatusTrampo { get; set; }
     public string StatusName { get; set; }
     public string UserIdAceitou { get; set; }
+    public string UserNameAceitou { get; set; }
 }
