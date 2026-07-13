@@ -11,7 +11,7 @@
         Terminado = 7,
         FinalizadoComProblema = 8,
         Finalizado = 9,
-        Editando = 10
+        Editando = 10,
         EditandoTeste = 11
     }
 }
